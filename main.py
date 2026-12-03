@@ -39,10 +39,20 @@ def main() -> None:
     if len(sentences) > 2:
         raise SystemExit(f"entry has {len(sentences)} sentences, max is 2")
 
+    # Gate: the review must end with a period — a verdict, not a fragment.
+    if not text.endswith("."):
+        raise SystemExit("entry must end with a period")
+
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(text)
-    print(f"wrote {len(text)} characters to {OUTPUT_PATH}")
+
+    # Verify: re-read what was written and confirm it is exactly the review.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != text:
+        raise SystemExit("verification failed: written entry differs from review")
+    print(f"wrote {len(text)} characters to {OUTPUT_PATH} (verified)")
 
 
 if __name__ == "__main__":
